@@ -1,0 +1,983 @@
+{
+  "name": "Document Translation",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "https://drive.google.com/drive/folders/YOUR_INBOX_FOLDER_ID",
+          "mode": "url"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "id": "eea24b8e-e087-4321-95ee-529ad617673d",
+      "name": "Google Drive Trigger",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "position": [
+        848,
+        432
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "pdf_check",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.mimeType }}",
+                    "rightValue": "application/pdf"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "PDF"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "combinator": "or",
+                "conditions": [
+                  {
+                    "id": "docx_check",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.mimeType }}",
+                    "rightValue": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  },
+                  {
+                    "id": "gdoc_check",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.mimeType }}",
+                    "rightValue": "application/vnd.google-apps.document"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "DOCX"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "txt_check",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.mimeType }}",
+                    "rightValue": "text/plain"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "TXT"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "combinator": "or",
+                "conditions": [
+                  {
+                    "id": "md_check",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.mimeType }}",
+                    "rightValue": "text/markdown"
+                  },
+                  {
+                    "id": "md_ext_check",
+                    "operator": {
+                      "type": "string",
+                      "operation": "endsWith"
+                    },
+                    "leftValue": "={{ $json.name }}",
+                    "rightValue": ".md"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Markdown"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b74ac8ce-caca-413e-96db-ec3742cac9d6",
+      "name": "Detect File Format",
+      "type": "n8n-nodes-base.switch",
+      "position": [
+        1312,
+        544
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {}
+          }
+        }
+      },
+      "id": "762e2648-cbe4-4308-82b0-ba43a8cf177c",
+      "name": "Download PDF",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        1536,
+        368
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {}
+          }
+        }
+      },
+      "id": "ee04c56e-0713-42a2-aed1-7e7bd1c805a4",
+      "name": "Download DOCX",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        1536,
+        512
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "options": {}
+      },
+      "id": "6606ea14-2108-4fd4-9942-b6eef8b78175",
+      "name": "Download TXT",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        1536,
+        656
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "options": {}
+      },
+      "id": "4fc00939-5c6c-4e52-a529-ff1003a0d7d7",
+      "name": "Download Markdown",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        1536,
+        816
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "6275ebbc-f1d9-418c-9f66-20d0b50c9c00",
+      "name": "Extract Text from PDF",
+      "type": "n8n-nodes-base.extractFromFile",
+      "position": [
+        1680,
+        368
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "text",
+        "options": {}
+      },
+      "id": "15ca2f03-20f9-47dd-83d6-81c808a472d5",
+      "name": "Extract Text from DOCX",
+      "type": "n8n-nodes-base.extractFromFile",
+      "position": [
+        1680,
+        512
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "extracted_text",
+              "name": "extractedText",
+              "type": "string",
+              "value": "={{ $json.text }}"
+            },
+            {
+              "id": "original_filename",
+              "name": "originalFilename",
+              "type": "string",
+              "value": "={{ $('Merge Configuration').item.json.name }}"
+            },
+            {
+              "id": "file_extension",
+              "name": "fileExtension",
+              "type": "string",
+              "value": "={{ $('Merge Configuration').item.json.name.includes('.') ? $('Merge Configuration').item.json.name.split('.').pop() : '' }}"
+            },
+            {
+              "id": "da59a266-c54d-4465-8861-e0a9a0653c58",
+              "name": "targetLanguages",
+              "type": "array",
+              "value": "={{ $('Config').item.json.targetLanguages }}"
+            },
+            {
+              "id": "a89d12ba-2143-483a-95b2-3478e4b9aa98",
+              "name": "destinationFolderId",
+              "type": "string",
+              "value": "={{ $('Config').item.json.destinationFolderId }}"
+            },
+            {
+              "id": "d3252026-1b16-4ebd-a3d0-8c69bc4c8cbb",
+              "name": "notificationEmail",
+              "type": "string",
+              "value": "={{ $('Config').item.json.notificationEmail }}"
+            },
+            {
+              "id": "e75b9594-07de-456d-84ca-305b051a0574",
+              "name": "enableNotion",
+              "type": "boolean",
+              "value": "={{ $('Config').item.json.enableNotion }}"
+            },
+            {
+              "id": "a79fefa4-8682-4919-b3ed-b2d4c07fdf4c",
+              "name": "notionDatabaseId",
+              "type": "string",
+              "value": "={{ $('Config').item.json.notionDatabaseId }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "8ab64f3b-c0d8-497b-a0ff-ec8019656c5c",
+      "name": "Format Text Data",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1984,
+        512
+      ],
+      "typeVersion": 3.3
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "targetLanguages",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "id": "dc82a5f5-22a0-4fc2-abb1-cd7bdaccadea",
+      "name": "Split by Language",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        2176,
+        512
+      ],
+      "typeVersion": 1,
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "translated_text",
+              "name": "translatedText",
+              "type": "string",
+              "value": "={{ $json.text }}"
+            },
+            {
+              "id": "language_code",
+              "name": "languageCode",
+              "type": "string",
+              "value": "={{ $json.detected_source_language }}-{{ $('Split by Language').item.json.targetLanguages }}"
+            },
+            {
+              "id": "new_filename",
+              "name": "newFilename",
+              "type": "string",
+              "value": "={{ $('Format Text Data').item.json.originalFilename.replace(/\\.[^.]+$/, '') }}_{{ $json.detected_source_language }}-{{ $('Split by Language').item.json.targetLanguages }}.txt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6400f9d5-8a5d-410f-bbef-002ea6099fe6",
+      "name": "Generate Filename",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        2560,
+        512
+      ],
+      "typeVersion": 3.3
+    },
+    {
+      "parameters": {
+        "name": "={{ $json.newFilename }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_OUTPUT_FOLDER_ID"
+        },
+        "options": {}
+      },
+      "id": "ba81db6f-bf32-4f94-b968-9bac8c56d0c6",
+      "name": "Save to Google Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        2912,
+        512
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "notion_enabled",
+              "leftValue": "={{ $('Format Text Data').item.json.enableNotion }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "43d512c0-63d3-42a3-8c0f-d8d6bd0543ee",
+      "name": "Check if Notion Enabled",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        2768,
+        672
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_NOTION_DATABASE_ID"
+        },
+        "title": "={{ $json.originalFilename }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "=={{ $json.originalFilename }}"
+            },
+            {
+              "key": "=={{ $json.languageCode }}"
+            },
+            {
+              "key": "=={{ $now.toISO() }}"
+            },
+            {
+              "key": "=={{ $json.webViewLink }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4c5bf6e9-052f-49f8-872b-1fc79c86e05a",
+      "name": "Record in Notion",
+      "type": "n8n-nodes-base.notion",
+      "position": [
+        2912,
+        688
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {},
+      "id": "3268e2c1-9e2d-45ab-a27a-21029bea6020",
+      "name": "Merge Results",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        1984,
+        672
+      ],
+      "typeVersion": 2.1
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "id": "a08aef45-99df-4356-97db-214eaac0defa",
+      "name": "Aggregate Translations",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        2176,
+        672
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "summary",
+              "name": "summary",
+              "type": "object",
+              "value": {
+                "originalFile": "={{ $('Format Text Data').item.json.originalFilename }}",
+                "timestamp": "={{ $now.toISO() }}",
+                "totalTranslations": "={{ $('Config').item.json.targetLanguages.length }}",
+                "translatedLanguages": "={{ $('Config').item.json.targetLanguages }}"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2cb17aa0-577c-4657-ae0b-11dca00512dd",
+      "name": "Prepare Notification",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        2368,
+        672
+      ],
+      "typeVersion": 3.3
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Config').item.json.notificationEmail }}",
+        "subject": "=Translation complete: {{ $json.summary.originalFile }}",
+        "message": "=<h2>🎉 Translation complete!</h2>\n\n<p><strong>Original file:</strong> {{ $('Prepare Notification').item.json.summary.originalFile }}</p>\n<p><strong>Translated languages:</strong> {{ $('Prepare Notification').item.json.summary.translatedLanguages.join(', ') }}</p>\n<p><strong>Total translations:</strong> {{ $('Prepare Notification').item.json.summary.totalTranslations }}</p>\n<p><strong>Completed at:</strong> {{ $('Prepare Notification').item.json.summary.timestamp }}</p>\n\n<p>The translated files are saved in your Google Drive Translated folder.</p>",
+        "options": {}
+      },
+      "id": "a8f0ea67-60b7-4473-a0f5-b5acb5936615",
+      "name": "Send Gmail Notification",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        2560,
+        672
+      ],
+      "typeVersion": 2.1
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.extractedText }}",
+        "translateTo": "={{ $json.targetLanguages }}",
+        "additionalFields": {}
+      },
+      "id": "9bc67aee-6a2f-4bb6-b8d9-48e35dee1fcb",
+      "name": "Translate a language",
+      "type": "n8n-nodes-base.deepL",
+      "position": [
+        2368,
+        512
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "mergeByPosition",
+        "options": {}
+      },
+      "id": "25989562-a5d1-442d-a698-4d46362edfd6",
+      "name": "Merge Configuration",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        1152,
+        576
+      ],
+      "typeVersion": 2.1
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "text",
+        "options": {}
+      },
+      "id": "77363f2a-23ea-4892-abdc-1a8aefe6c39c",
+      "name": "Read Markdown File",
+      "type": "n8n-nodes-base.extractFromFile",
+      "position": [
+        1680,
+        816
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "text",
+        "options": {}
+      },
+      "id": "053db703-da0f-4fa2-81c5-a6683db92679",
+      "name": "Read TXT File",
+      "type": "n8n-nodes-base.extractFromFile",
+      "position": [
+        1680,
+        656
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const text = $input.item.json.translatedText;\nconst fileName = $input.item.json.newFilename;\nconst buffer = Buffer.from(text, 'utf-8');\n\nreturn {\n  json: {\n    ...$input.item.json, \n    newFilename: fileName,\n    translatedText: text\n  },\n  binary: {\n    data: {\n      data: buffer,\n      mimeType: 'text/plain',\n      fileName: fileName\n    }\n  }\n};"
+      },
+      "id": "aa54abba-7160-4835-ae66-ada6b3b0b427",
+      "name": "Convert Text to File",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        2752,
+        512
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "source_folder_id",
+              "name": "sourceFolderId",
+              "type": "string",
+              "value": "YOUR_INBOX_FOLDER_ID"
+            },
+            {
+              "id": "destination_folder_id",
+              "name": "destinationFolderId",
+              "type": "string",
+              "value": "YOUR_OUTPUT_FOLDER_ID"
+            },
+            {
+              "id": "target_languages",
+              "name": "targetLanguages",
+              "type": "array",
+              "value": "=[\"EN\", \"ZH\", \"KO\", \"ES\", \"FR\", \"DE\"]"
+            },
+            {
+              "id": "notification_email",
+              "name": "notificationEmail",
+              "type": "string",
+              "value": "your-email@example.com"
+            },
+            {
+              "id": "enable_notion",
+              "name": "enableNotion",
+              "type": "boolean",
+              "value": "=false"
+            },
+            {
+              "id": "notion_database_id",
+              "name": "notionDatabaseId",
+              "type": "string",
+              "value": "YOUR_NOTION_DATABASE_ID"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7bd18fae-790a-4fdf-8f4b-63200e764654",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        848,
+        672
+      ],
+      "typeVersion": 3.3,
+      "notes": "Set target languages, folder IDs, and the notification email address here"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Download PDF": {
+      "main": [
+        [
+          {
+            "node": "Extract Text from PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download TXT": {
+      "main": [
+        [
+          {
+            "node": "Read TXT File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download DOCX": {
+      "main": [
+        [
+          {
+            "node": "Extract Text from DOCX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Results": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Translations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read TXT File": {
+      "main": [
+        [
+          {
+            "node": "Format Text Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Text Data": {
+      "main": [
+        [
+          {
+            "node": "Split by Language",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record in Notion": {
+      "main": [
+        [
+          {
+            "node": "Merge Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Markdown": {
+      "main": [
+        [
+          {
+            "node": "Read Markdown File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Filename": {
+      "main": [
+        [
+          {
+            "node": "Convert Text to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split by Language": {
+      "main": [
+        [
+          {
+            "node": "Translate a language",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect File Format": {
+      "main": [
+        [
+          {
+            "node": "Download PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download DOCX",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download TXT",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Markdown File": {
+      "main": [
+        [
+          {
+            "node": "Format Text Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Configuration": {
+      "main": [
+        [
+          {
+            "node": "Detect File Format",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Merge Configuration",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Notification": {
+      "main": [
+        [
+          {
+            "node": "Send Gmail Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Check if Notion Enabled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Translate a language": {
+      "main": [
+        [
+          {
+            "node": "Generate Filename",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Text from PDF": {
+      "main": [
+        [
+          {
+            "node": "Format Text Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Translations": {
+      "main": [
+        [
+          {
+            "node": "Prepare Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Text from DOCX": {
+      "main": [
+        [
+          {
+            "node": "Format Text Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if Notion Enabled": {
+      "main": [
+        [
+          {
+            "node": "Record in Notion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Convert Text to File": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Merge Configuration",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}
